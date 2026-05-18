@@ -1,0 +1,564 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>英语启蒙小精灵 - 皮卡丘聊天室</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            user-select: none; /* 避免拖动干扰，不影响输入 */
+        }
+
+        body {
+            background: linear-gradient(145deg, #1e7a5c 0%, #0e5a44 100%);
+            font-family: 'Comic Neue', 'Comic Neue', 'Comic Sans MS', 'Chalkboard SE', 'Poppins', sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+        }
+
+        /* 主卡片 */
+        .chat-container {
+            max-width: 1300px;
+            width: 100%;
+            background: #fef9e8;
+            border-radius: 72px 72px 64px 64px;
+            box-shadow: 0 25px 45px rgba(0, 0, 0, 0.3), inset 0 1px 4px rgba(255, 255, 200, 0.9);
+            overflow: hidden;
+            backdrop-filter: blur(0px);
+            transition: all 0.2s;
+        }
+
+        /* 卡通头部区域 */
+        .character-area {
+            background: #ffdd99;
+            padding: 20px 30px 15px 30px;
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            flex-wrap: wrap;
+            border-bottom: 5px solid #f5b642;
+            background-image: radial-gradient(circle at 10% 30%, rgba(255,245,200,0.6) 2%, transparent 2.5%);
+            background-size: 28px 28px;
+        }
+
+        .avatar {
+            background: #f5d742;
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 8px 0 #b97f10;
+            background: radial-gradient(circle at 30% 30%, #ffe485, #f0b429);
+            transition: transform 0.2s ease;
+        }
+        .avatar:hover {
+            transform: scale(1.02);
+        }
+        .avatar span {
+            font-size: 68px;
+            filter: drop-shadow(2px 4px 6px rgba(0,0,0,0.2));
+        }
+
+        .character-info {
+            flex: 1;
+        }
+        .character-info h2 {
+            margin: 0;
+            font-size: 2rem;
+            color: #3b2a1f;
+            letter-spacing: 1px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .character-info p {
+            margin: 8px 0 0;
+            font-size: 1rem;
+            font-weight: bold;
+            color: #5d3a1a;
+            background: #fff0c8;
+            display: inline-block;
+            padding: 4px 14px;
+            border-radius: 40px;
+        }
+
+        .score-board {
+            background: #2c221b;
+            border-radius: 60px;
+            padding: 10px 22px;
+            text-align: center;
+            color: #ffd966;
+            font-weight: bold;
+            font-size: 1.5rem;
+            box-shadow: inset 0 -2px 0 #5e4b35, 0 6px 12px rgba(0,0,0,0.2);
+        }
+        .score-board span {
+            font-size: 2rem;
+            color: #ffb347;
+        }
+
+        /* 对话气泡区域 */
+        .chat-area {
+            padding: 25px 30px;
+            background: #fffaf2;
+        }
+        .message-bubble {
+            background: #e1f5fe;
+            border-radius: 32px;
+            padding: 18px 25px;
+            margin-bottom: 18px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.05);
+            transition: all 0.1s ease;
+            border-left: 8px solid #ffb347;
+        }
+        .message-bubble.highlight {
+            background: #fff0b5;
+            border-left-color: #f09d2c;
+            box-shadow: 0 0 0 3px #ffe18a;
+        }
+        .speaker {
+            font-weight: bold;
+            font-size: 1.2rem;
+            color: #cc7b00;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .speaker img {
+            width: 28px;
+        }
+        .eng-text {
+            font-size: 1.65rem;
+            font-weight: 600;
+            color: #1e4660;
+            margin-bottom: 8px;
+            word-break: break-word;
+            letter-spacing: -0.2px;
+        }
+        .cn-text {
+            font-size: 1.1rem;
+            color: #5e5b50;
+            border-left: 3px solid #ffc107;
+            padding-left: 14px;
+            margin-top: 6px;
+        }
+
+        /* 单词练习区域 */
+        .quiz-area {
+            background: #ffe6c7;
+            margin: 0 25px 25px 25px;
+            border-radius: 48px;
+            padding: 18px 24px;
+            box-shadow: 0 8px 0 #ccaa77;
+        }
+        .quiz-title {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 1.3rem;
+            font-weight: bold;
+            color: #ad5f2a;
+            margin-bottom: 12px;
+        }
+        .keyword {
+            background: #ffefb9;
+            display: inline-block;
+            padding: 8px 20px;
+            border-radius: 40px;
+            font-size: 1.6rem;
+            font-weight: bold;
+            color: #c25b1a;
+            letter-spacing: 2px;
+            margin: 5px 0;
+        }
+        .quiz-input-group {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 15px;
+            margin: 18px 0;
+        }
+        .quiz-input-group input {
+            flex: 2;
+            min-width: 160px;
+            padding: 14px 18px;
+            font-size: 1.3rem;
+            font-family: monospace;
+            border: 3px solid #ffbc6e;
+            border-radius: 60px;
+            outline: none;
+            background: white;
+            text-align: center;
+            font-weight: bold;
+        }
+        .quiz-input-group button {
+            background: #f1a23d;
+            border: none;
+            padding: 12px 28px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            border-radius: 60px;
+            color: white;
+            cursor: pointer;
+            transition: 0.1s linear;
+            box-shadow: 0 4px 0 #7a4316;
+        }
+        .quiz-input-group button:active {
+            transform: translateY(2px);
+            box-shadow: 0 1px 0 #7a4316;
+        }
+        .quiz-feedback {
+            background: #fff0ca;
+            border-radius: 32px;
+            padding: 12px 20px;
+            font-size: 1rem;
+            font-weight: bold;
+            color: #7a4316;
+        }
+        .next-btn {
+            background: #6fbf4c;
+            margin-top: 12px;
+            box-shadow: 0 4px 0 #367c1a;
+        }
+
+        /* 控制栏 */
+        .action-bar {
+            padding: 20px 30px 30px 30px;
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+        .action-btn {
+            background: #f5c542;
+            border: none;
+            font-size: 1rem;
+            font-weight: bold;
+            padding: 10px 24px;
+            border-radius: 40px;
+            cursor: pointer;
+            transition: 0.1s;
+            box-shadow: 0 3px 0 #aa6f2c;
+            color: #332211;
+        }
+        .action-btn:active {
+            transform: translateY(2px);
+            box-shadow: none;
+        }
+        @keyframes bounceReward {
+            0% { transform: scale(1);}
+            80% { transform: scale(1.2); background: #ffd966;}
+            100% { transform: scale(1);}
+        }
+        .reward-animation {
+            animation: bounceReward 0.4s ease;
+        }
+        @media (max-width: 680px) {
+            .eng-text { font-size: 1.25rem; }
+            .character-area { flex-direction: column; text-align: center; }
+            .chat-area { padding: 15px; }
+        }
+    </style>
+</head>
+<body>
+<div class="chat-container" id="app">
+    <!-- 卡通头部：皮卡丘 -->
+    <div class="character-area">
+        <div class="avatar">
+            <span>⚡🐹</span>
+        </div>
+        <div class="character-info">
+            <h2>✨ 皮卡丘 Pikachu ✨</h2>
+            <p>⚡ 你的英语启蒙小伙伴！一起聊天，收集星星吧 ⭐</p>
+        </div>
+        <div class="score-board">
+            🏆 积分 &nbsp; <span id="scoreValue">0</span> 分
+        </div>
+    </div>
+
+    <!-- 聊天对话展示区 -->
+    <div class="chat-area" id="chatArea">
+        <div class="message-bubble" id="currentMessageBubble">
+            <div class="speaker">🐹 皮卡丘</div>
+            <div class="eng-text" id="engText">Hello! I'm Pikachu. What's your name?</div>
+            <div class="cn-text" id="cnText">你好！我是皮卡丘。你叫什么名字呀？</div>
+        </div>
+        <!-- 历史对话可额外动态显示，但为了简洁保留当前主要对话，我们将会话更新在同一区域，并加历史? 做高亮即可 -->
+    </div>
+
+    <!-- 单词练习区：当前句子里的关键单词 -->
+    <div class="quiz-area" id="quizArea">
+        <div class="quiz-title">
+            <span>📖✨ 单词小挑战 ✨</span>
+            <span>🔊 听一听，填一填</span>
+        </div>
+        <div>当前对话中的 <strong>⭐ 核心单词</strong> ：</div>
+        <div class="keyword" id="keywordDisplay">Hello</div>
+        <div class="quiz-input-group">
+            <input type="text" id="spellInput" placeholder="输入单词缺少的字母..." autocomplete="off" maxlength="3">
+            <button id="checkBtn">✔️ 检查拼写</button>
+        </div>
+        <div class="quiz-feedback" id="feedbackMsg">⭐ 根据提示，补全单词缺的字母，就能加分哟！</div>
+        <button id="nextWordBtn" class="action-btn next-btn" style="background:#ffaa33;">🎲 下一个对话 & 单词 🎲</button>
+    </div>
+
+    <div class="action-bar">
+        <button id="speakAgainBtn" class="action-btn">🔊 再听一遍</button>
+        <button id="resetScoreBtn" class="action-btn">🔄 重置积分</button>
+    </div>
+</div>
+
+<script>
+    // ---------- 启蒙基础日常对话库 (英文 + 中文 + 关键单词 + 缺失字母练习)
+    // 每个对话包含:
+    //   eng: 英文句子
+    //   cn: 中文翻译
+    //   keyword: 需要练习的单词 (原词)
+    //   missingHint: 提示缺少的字母位置描述, 但是为了孩子可输入个别字母，我们设计“缺什么字母”，例如单词 apple -> 用户必须补全 'a' 或 缺一个字母
+    //   简化机制: 每个 keyword 都有一个 missingLetter (让孩子输入缺少的那个字母)，不区分大小写。
+    //   让小朋友根据提示输入正确字母即可加分。
+    const dialogues = [
+        { eng: "Hello! I'm Pikachu. What's your name?", cn: "你好！我是皮卡丘。你叫什么名字？", keyword: "Hello", missingLetter: "H", hint: "单词开头大写字母是 __ ? (H)" },
+        { eng: "My name is Amy. Nice to meet you!", cn: "我叫艾米。很高兴认识你！", keyword: "name", missingLetter: "n", hint: "单词 name 缺少第一个字母？ n __ ame" },
+        { eng: "How are you today?", cn: "你今天怎么样？", keyword: "How", missingLetter: "H", hint: "打招呼问好 How 首字母？ __ ow" },
+        { eng: "I am fine, thank you!", cn: "我很好，谢谢！", keyword: "fine", missingLetter: "f", hint: "表示很好 fine 第一个字母？ __ ine" },
+        { eng: "What's this? It's a pencil.", cn: "这是什么？ 这是一支铅笔。", keyword: "pencil", missingLetter: "p", hint: "pencil 第一个字母？ __ encil" },
+        { eng: "Can I have an apple? Sure!", cn: "我能吃一个苹果吗？当然！", keyword: "apple", missingLetter: "a", hint: "苹果 apple 以哪个元音开头？ __ pple" },
+        { eng: "Let's play together!", cn: "让我们一起玩吧！", keyword: "play", missingLetter: "p", hint: "玩耍 play 第一个字母? __ lay" },
+        { eng: "I like reading books.", cn: "我喜欢读书。", keyword: "book", missingLetter: "b", hint: "书本 book 首字母？ __ ook" },
+        { eng: "Good morning, teacher!", cn: "早上好，老师！", keyword: "morning", missingLetter: "m", hint: "早晨 morning 以 m 开头: __ orning" },
+        { eng: "See you later!", cn: "再见！", keyword: "later", missingLetter: "l", hint: "later 第一个字母? __ ater" }
+    ];
+
+    let currentIndex = 0;          // 当前第几个对话
+    let currentDialogue = dialogues[currentIndex];
+    let score = 0;
+    let currentCorrectLetter = "";  // 当前需要输入的字母（小写存储）
+    let isWaitingForNew = false;
+
+    // DOM 元素
+    const engTextEl = document.getElementById("engText");
+    const cnTextEl = document.getElementById("cnText");
+    const keywordDisplay = document.getElementById("keywordDisplay");
+    const spellInput = document.getElementById("spellInput");
+    const checkBtn = document.getElementById("checkBtn");
+    const feedbackMsg = document.getElementById("feedbackMsg");
+    const scoreSpan = document.getElementById("scoreValue");
+    const nextWordBtn = document.getElementById("nextWordBtn");
+    const speakAgainBtn = document.getElementById("speakAgainBtn");
+    const resetScoreBtn = document.getElementById("resetScoreBtn");
+    const messageBubbleDiv = document.getElementById("currentMessageBubble");
+
+    // 辅助: 高亮当前句子 (通过移除再添加类触发动画+高亮)
+    function highlightCurrentBubble() {
+        messageBubbleDiv.classList.remove("highlight");
+        // 强制重绘小技巧
+        void messageBubbleDiv.offsetWidth;
+        messageBubbleDiv.classList.add("highlight");
+        // 自动5秒后移除高亮（保持清爽）
+        setTimeout(() => {
+            if(messageBubbleDiv.classList.contains("highlight")) {
+                messageBubbleDiv.classList.remove("highlight");
+            }
+        }, 1500);
+    }
+
+    // 朗读英文 (使用Web Speech API)
+    function speakEnglish(text) {
+        if (!window.speechSynthesis) {
+            console.warn("浏览器不支持语音");
+            return;
+        }
+        // 取消任何正在进行的语音，避免重叠
+        window.speechSynthesis.cancel();
+        const utterance = new SpeechSynthesisUtterance(text);
+        utterance.lang = 'en-US';
+        utterance.rate = 0.9;
+        utterance.pitch = 1.2;
+        utterance.onstart = () => {
+            // 开始朗读时高亮句子
+            highlightCurrentBubble();
+        };
+        window.speechSynthesis.speak(utterance);
+    }
+
+    // 加载当前对话内容到界面
+    function loadDialogue(index) {
+        const dia = dialogues[index];
+        if (!dia) {
+            // 循环回到第一句
+            currentIndex = 0;
+            loadDialogue(0);
+            return;
+        }
+        currentDialogue = dia;
+        engTextEl.innerText = dia.eng;
+        cnTextEl.innerText = dia.cn;
+        // 设置当前需要练习的单词和缺失字母
+        keywordDisplay.innerText = dia.keyword;
+        // 存储当前要检查的字母 (统一转小写比较)
+        currentCorrectLetter = dia.missingLetter.toLowerCase();
+        // 更新提示内容友好一些
+        feedbackMsg.innerHTML = `✨ 试试输入单词 「${dia.keyword}」 缺少的字母: 提示 — ${dia.hint} ✨ <br> 正确就能 +10分！`;
+        // 清空输入框和反馈
+        spellInput.value = "";
+        spellInput.focus();
+        // 自动高亮对话气泡
+        highlightCurrentBubble();
+        // 重置练习标记
+        isWaitingForNew = false;
+        // 可选自动语音问候(自动朗读当前英文)
+        speakEnglish(dia.eng);
+    }
+
+    // 更新积分显示并动画
+    function updateScoreUI() {
+        scoreSpan.innerText = score;
+        // 增加积分动画闪一下
+        const scoreBoardDiv = document.querySelector(".score-board");
+        scoreBoardDiv.classList.add("reward-animation");
+        setTimeout(() => {
+            scoreBoardDiv.classList.remove("reward-animation");
+        }, 300);
+    }
+
+    // 加分并且给奖励反馈
+    function addPoints(points) {
+        score += points;
+        updateScoreUI();
+        // 奖励的额外小反馈
+        feedbackMsg.innerHTML = "🎉 太棒啦！ +" + points + "分 🎉  " + currentDialogue.keyword + " 拼写正确！继续加油~";
+        // 额外对输入框给出奖励视觉效果
+        spellInput.style.backgroundColor = "#e0ffcc";
+        setTimeout(() => {
+            spellInput.style.backgroundColor = "";
+        }, 500);
+        // 播放一个小音效似的 (不能自动播放策略，不加audio只用视觉)
+        // 小彩蛋：加分后让皮卡丘avatar闪一下
+        const avatarDiv = document.querySelector(".avatar");
+        avatarDiv.style.transform = "scale(1.1)";
+        setTimeout(() => avatarDiv.style.transform = "", 180);
+    }
+
+    // 检查用户输入的字母是否正确 (孩子根据提示输入缺少的那个字母)
+    function checkSpelling() {
+        if (isWaitingForNew) {
+            feedbackMsg.innerHTML = "🌟 已经完成这个单词啦！点击「下一个对话」继续新冒险吧 🌟";
+            return;
+        }
+        let userInput = spellInput.value.trim();
+        if (userInput === "") {
+            feedbackMsg.innerHTML = "🐣 输入一个字母试试看！缺哪个字母呢？ " + currentDialogue.hint;
+            return;
+        }
+        // 只取第一个字符（允许输入多个但只比较首字母, 方便小孩）
+        let firstChar = userInput[0].toLowerCase();
+        if (firstChar === currentCorrectLetter) {
+            // 正确加分
+            if (!isWaitingForNew) {
+                addPoints(10);
+                isWaitingForNew = true;  // 此题已过关, 不能再重复加分
+                spellInput.disabled = true;
+                checkBtn.disabled = true;
+                // 但稍后可恢复下一个对话，让下一个对话重新启用
+                setTimeout(() => {
+                    // 提示可进入下一个
+                    feedbackMsg.innerHTML = "✅ 答对啦！ 点击『下一个对话』继续学新句子吧 ✅";
+                }, 200);
+            } else {
+                feedbackMsg.innerHTML = "🏆 你已经完成了这个单词！进入下一关吧 🏆";
+            }
+        } else {
+            // 错误处理
+            feedbackMsg.innerHTML = "❌ 噢噢不对哦，再试试看！ 提示：" + currentDialogue.hint + "  加油！⚡";
+            spellInput.value = "";
+            spellInput.style.backgroundColor = "#ffe0e0";
+            setTimeout(() => spellInput.style.backgroundColor = "", 400);
+            // 错误不加分, 但是不锁定
+        }
+    }
+
+    // 下一个对话(同时重置当前练习状态)
+    function nextDialogue() {
+        // 重置锁定状态，启用输入框
+        spellInput.disabled = false;
+        checkBtn.disabled = false;
+        isWaitingForNew = false;
+        // 更新到下一个对话
+        let nextIdx = currentIndex + 1;
+        if (nextIdx >= dialogues.length) {
+            nextIdx = 0;   // 从头再来，温故知新
+        }
+        currentIndex = nextIdx;
+        loadDialogue(currentIndex);
+        // 刷新后确保焦点, 重新启用
+        spellInput.disabled = false;
+        checkBtn.disabled = false;
+        spellInput.focus();
+    }
+
+    // 重置积分
+    function resetScore() {
+        score = 0;
+        updateScoreUI();
+        feedbackMsg.innerHTML = "⭐ 积分已经重置啦，但英语本领不会消失！继续努力得星星吧 ⭐";
+        // 不清除对话，只重置分
+    }
+
+    // 再次朗读当前英文
+    function repeatSpeech() {
+        if (currentDialogue && currentDialogue.eng) {
+            speakEnglish(currentDialogue.eng);
+            highlightCurrentBubble();
+        } else {
+            speakEnglish("Hello, let's learn!");
+        }
+    }
+
+    // 额外懒加载对触摸、键盘支持
+    function initEvent() {
+        checkBtn.addEventListener("click", checkSpelling);
+        nextWordBtn.addEventListener("click", () => {
+            nextDialogue();
+        });
+        speakAgainBtn.addEventListener("click", repeatSpeech);
+        resetScoreBtn.addEventListener("click", resetScore);
+        // 按回车键快速检查
+        spellInput.addEventListener("keypress", (e) => {
+            if (e.key === "Enter") {
+                e.preventDefault();
+                checkSpelling();
+            }
+        });
+        // 点击对话卡片区域也可以高亮复习
+        messageBubbleDiv.addEventListener("click", () => {
+            highlightCurrentBubble();
+            repeatSpeech();
+        });
+    }
+
+    // 初始化第一个对话
+    function init() {
+        currentIndex = 0;
+        score = 0;
+        updateScoreUI();
+        loadDialogue(0);
+        initEvent();
+        // 开始欢迎
+        setTimeout(() => {
+            speakEnglish(currentDialogue.eng);
+        }, 500);
+    }
+
+    init();
+</script>
+</body>
+</html>
